@@ -1,4 +1,4 @@
-const CACHE_NAME = "exampulse-v4";
+const CACHE_NAME = "examsphere-v1";
 const ASSETS = [
   "./",
   "./index.html",
