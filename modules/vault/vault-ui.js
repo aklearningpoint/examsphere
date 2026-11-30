@@ -210,7 +210,7 @@ window.openEbookCheckout = async function(ebookId) {
   area.innerHTML = `
     <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200 dark:border-slate-800 shadow-md">
       <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3 mb-3">
-        <span class="text-xs font-extrabold uppercase text-[#285577] dark:text-amber-400">🛍️ ExamPulse E-Book Checkout</span>
+        <span class="text-xs font-extrabold uppercase text-[#285577] dark:text-amber-400">🛍️ ExamSphere E-Book Checkout</span>
         <button onclick="window.switchVaultSubTab('ebooks')" class="text-xs font-bold text-slate-400">Cancel ✕</button>
       </div>
 
