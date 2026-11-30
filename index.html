@@ -3,25 +3,25 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>ExamPulse - Daily GK, Current Affairs Analysis & Mock Tests</title>
+  <title>ExamSphere - Daily GK, Current Affairs Analysis & Mock Tests</title>
 
-  <!-- Search Engine Optimization (SEO) Meta Tags -->
-  <meta name="description" content="ExamPulse - Daily hub for Indian competitive exams (SSC, Railway, Banking, UPSC/PCS). Get free daily current affairs, deep news analysis, 360° static GK, bilingual mock tests, and In-App E-Books." />
-  <meta name="keywords" content="ExamPulse, daily current affairs, competitive exams GK, SSC CGL current affairs, railway GK mock test, banking awareness, UPSC PCS analysis, free current affairs ebook, GK quizzes" />
-  <meta name="author" content="ExamPulse" />
+  <!-- SEO Meta Tags -->
+  <meta name="description" content="ExamSphere - Daily hub for Indian competitive exams (SSC, Railway, Banking, UPSC/PCS). Get free daily current affairs, 360° static GK, bilingual mock tests, and In-App E-Books." />
+  <meta name="keywords" content="ExamSphere, daily current affairs, competitive exams GK, SSC CGL current affairs, railway GK mock test, banking awareness, UPSC PCS analysis, free current affairs ebook, GK quizzes" />
+  <meta name="author" content="ExamSphere" />
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://aklearningpoint.github.io/exampulse/" />
 
-  <!-- Open Graph / WhatsApp / Facebook Share Preview -->
+  <!-- Open Graph / Social Share Preview -->
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://aklearningpoint.github.io/exampulse/" />
-  <meta property="og:title" content="ExamPulse - Daily GK, Analysis & Mock Tests" />
-  <meta property="og:description" content="Daily exam-oriented current affairs, 360° static GK, and negative-marking mock tests for SSC, Banking, Railways & PCS." />
+  <meta property="og:title" content="ExamSphere - Daily GK, Analysis & Mock Tests" />
+  <meta property="og:description" content="Daily exam-oriented current affairs, 360° static GK, 30-day streak challenge, and negative-marking mock tests for SSC, Banking, Railways & PCS." />
   <meta property="og:image" content="https://aklearningpoint.github.io/exampulse/assets/icons/logo.png" />
 
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="ExamPulse - Daily GK, Analysis & Mock Tests" />
+  <meta name="twitter:title" content="ExamSphere - Daily GK, Analysis & Mock Tests" />
   <meta name="twitter:description" content="Bilingual daily news analysis, 360° static GK boosters, practice quizzes, and E-Books." />
   <meta name="twitter:image" content="https://aklearningpoint.github.io/exampulse/assets/icons/logo.png" />
 
@@ -48,13 +48,13 @@
 </head>
 <body class="bg-slate-100 dark:bg-slate-950 text-slate-900 dark:text-slate-100 select-none pb-24 transition-colors duration-200">
 
-  <!-- Gamified Premium Top Header -->
+  <!-- Top Header -->
   <header class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800 px-3 py-2.5 flex items-center justify-between">
     <div class="flex items-center gap-2">
-      <img src="./assets/icons/logo.png" alt="ExamPulse Logo" class="w-8 h-8 rounded-xl object-cover border border-slate-200 dark:border-slate-700 shadow-sm" />
+      <img src="./assets/icons/logo.png" alt="ExamSphere Logo" class="w-8 h-8 rounded-xl object-cover border border-slate-200 dark:border-slate-700 shadow-sm" />
       <div>
         <div class="flex items-center gap-1">
-          <h1 class="font-extrabold text-sm tracking-tight text-slate-900 dark:text-white leading-none">ExamPulse</h1>
+          <h1 class="font-extrabold text-sm tracking-tight text-slate-900 dark:text-white leading-none">ExamSphere</h1>
           <span class="px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 text-[8px] font-extrabold">PRO</span>
         </div>
         <p id="feed-date-label" class="text-[10px] text-slate-500 dark:text-slate-400 font-medium mt-0.5">Daily GK & Analysis</p>
@@ -90,8 +90,12 @@
 
   <!-- Main Content Views -->
   <main class="max-w-xl mx-auto p-3.5">
-    <!-- View 1: Daily Feed -->
+    <!-- View 1: Daily Feed + Monthly Challenge Banner -->
     <section id="view-feed">
+      <!-- Dynamic Season / Monthly Pass & Mystery Leaderboard Card -->
+      <div id="season-promo-banner" class="mb-3.5"></div>
+
+      <!-- Daily Aspirant Mission -->
       <div class="bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950 text-white rounded-2xl p-4 mb-3.5 shadow-md border border-slate-700/70">
         <div class="flex items-center justify-between mb-2">
           <div>
@@ -116,8 +120,9 @@
       <div id="feed-container"></div>
     </section>
 
-    <!-- View 2: Tests -->
+    <!-- View 2: Tests & Challenge Status -->
     <section id="view-tests" class="hidden">
+      <div id="tests-challenge-status" class="mb-3"></div>
       <div id="quiz-container"></div>
     </section>
 
@@ -126,23 +131,24 @@
       <div id="vault-container"></div>
     </section>
 
-    <!-- View 4: Built-in Creator Admin Studio (4 Sub-Tabs) -->
+    <!-- View 4: Built-in Creator Admin Studio (5 Sub-Tabs) -->
     <section id="view-admin" class="hidden">
       <div class="bg-slate-900 text-white rounded-2xl p-4 mb-3">
-        <h2 class="font-bold text-base">Creator Studio (Admin)</h2>
-        <p class="text-xs text-slate-400">Zero-JSON Exam Mocks, MCQ YouTube Shorts Slides & Auto E-Books</p>
-        <div class="grid grid-cols-4 gap-1 mt-3">
-          <button onclick="window.switchAdminSubTab('ca')" id="subtab-ca" class="py-2 rounded-xl bg-amber-500 text-slate-950 text-[10px] font-bold">Daily CA</button>
-          <button onclick="window.switchAdminSubTab('examtest')" id="subtab-examtest" class="py-2 rounded-xl bg-slate-800 text-slate-300 text-[10px] font-semibold">Auto Mocks</button>
-          <button onclick="window.switchAdminSubTab('static')" id="subtab-static" class="py-2 rounded-xl bg-slate-800 text-slate-300 text-[10px] font-semibold">Static GK</button>
-          <button onclick="window.switchAdminSubTab('store')" id="subtab-store" class="py-2 rounded-xl bg-slate-800 text-slate-300 text-[10px] font-semibold">E-Book Studio</button>
+        <h2 class="font-bold text-base">ExamSphere Creator Studio</h2>
+        <p class="text-xs text-slate-400">Daily CA, Auto Mocks, Season Pass & E-Books</p>
+        <div class="grid grid-cols-5 gap-1 mt-3">
+          <button onclick="window.switchAdminSubTab('ca')" id="subtab-ca" class="py-2 rounded-xl bg-amber-500 text-slate-950 text-[9px] font-bold">Daily CA</button>
+          <button onclick="window.switchAdminSubTab('examtest')" id="subtab-examtest" class="py-2 rounded-xl bg-slate-800 text-slate-300 text-[9px] font-semibold">Auto Mocks</button>
+          <button onclick="window.switchAdminSubTab('season')" id="subtab-season" class="py-2 rounded-xl bg-slate-800 text-slate-300 text-[9px] font-semibold">🏆 Season</button>
+          <button onclick="window.switchAdminSubTab('static')" id="subtab-static" class="py-2 rounded-xl bg-slate-800 text-slate-300 text-[9px] font-semibold">Static GK</button>
+          <button onclick="window.switchAdminSubTab('store')" id="subtab-store" class="py-2 rounded-xl bg-slate-800 text-slate-300 text-[9px] font-semibold">E-Books</button>
         </div>
       </div>
 
       <!-- Sub-Tab 1: Daily CA & Quiz -->
       <div id="admin-panel-ca">
         <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm mb-4">
-          <textarea id="admin-json-input" rows="8" placeholder='{"date":"2026-11-27","articles":[...],"questions":[...]}' class="w-full p-3 text-xs font-mono bg-slate-50 dark:bg-slate-950 dark:text-slate-100 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none"></textarea>
+          <textarea id="admin-json-input" rows="8" placeholder='{"date":"2026-12-01","articles":[...],"questions":[...]}' class="w-full p-3 text-xs font-mono bg-slate-50 dark:bg-slate-950 dark:text-slate-100 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none"></textarea>
           <p id="admin-status" class="text-xs font-medium text-blue-600 mt-2"></p>
           <div class="grid grid-cols-2 gap-2 mt-3">
             <button id="publish-json-btn" class="bg-emerald-600 text-white text-xs font-bold py-3 rounded-xl">Publish Live</button>
@@ -150,7 +156,7 @@
           </div>
         </div>
         <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800">
-          <h3 class="font-bold text-xs uppercase text-slate-500 mb-3">Recent Published Dates (Edit / Delete)</h3>
+          <h3 class="font-bold text-xs uppercase text-slate-500 mb-3">Recent Published Dates</h3>
           <div id="admin-recent-list"></div>
         </div>
       </div>
@@ -159,10 +165,9 @@
       <div id="admin-panel-examtest" class="hidden">
         <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm mb-4">
           <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[10px] font-extrabold uppercase">⚡ Zero-JSON Auto Compiler</span>
-          <h3 class="font-extrabold text-sm text-slate-900 dark:text-white mt-1">Compile Exam Mock & YouTube MCQ Slides by Date Range</h3>
-          <p class="text-[11px] text-slate-500 mb-3">Automatically picks, filters, shuffles & splits published questions into 10-question sets.</p>
+          <h3 class="font-extrabold text-sm text-slate-900 dark:text-white mt-1">Compile Exam Mock & YouTube MCQ Slides</h3>
+          <p class="text-[11px] text-slate-500 mb-3">Picks, filters, shuffles & splits published questions into 10-Q sets.</p>
 
-          <!-- Date Range Selection -->
           <div class="grid grid-cols-2 gap-2 mb-2.5">
             <div>
               <label class="text-[10px] font-bold text-slate-500 uppercase">From Date</label>
@@ -186,7 +191,7 @@
               </select>
             </div>
             <div>
-              <label class="text-[10px] font-bold text-slate-500 uppercase">Specific Target Exam</label>
+              <label class="text-[10px] font-bold text-slate-500 uppercase">Target Exam</label>
               <select id="mock-subexam-select" class="w-full p-2.5 text-xs bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl mt-1"></select>
             </div>
           </div>
@@ -250,7 +255,74 @@
         </div>
       </div>
 
-      <!-- Sub-Tab 3: Static GK Publisher -->
+      <!-- Sub-Tab 3: Season Pass (₹99->₹0), Auto-Elimination & ₹11 Finale Manager -->
+      <div id="admin-panel-season" class="hidden">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm mb-4">
+          <span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-800 dark:text-amber-300 text-[10px] font-extrabold uppercase">🏆 Monthly Challenge & Elimination Engine</span>
+          <h3 class="font-extrabold text-sm text-slate-900 dark:text-white mt-1">Configure Batch Window & ₹11 Finale</h3>
+
+          <div id="season-demand-stats" class="grid grid-cols-3 gap-2 my-3 text-center">
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+              <span class="text-[9px] text-slate-400 uppercase block">₹0 Pass Claims</span>
+              <span id="stat-pass-claims" class="text-base font-black text-emerald-600">0</span>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+              <span class="text-[9px] text-slate-400 uppercase block">₹11 Finale Interest</span>
+              <span id="stat-finale-claims" class="text-base font-black text-amber-500">0</span>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+              <span class="text-[9px] text-slate-400 uppercase block">Next Waitlist</span>
+              <span id="stat-waitlist-claims" class="text-base font-black text-sky-500">0</span>
+            </div>
+          </div>
+
+          <div class="space-y-2.5">
+            <div>
+              <label class="text-[10px] font-bold text-slate-500 uppercase">Batch / Season Title</label>
+              <input id="season-title-input" type="text" placeholder="e.g., December 2026 Consistency Batch" class="w-full p-2.5 text-xs bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl mt-1" />
+            </div>
+
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <label class="text-[9px] font-bold text-slate-500 uppercase">Reg. Last Date</label>
+                <input id="season-reg-end" type="date" class="w-full p-2 text-xs bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl mt-1" />
+              </div>
+              <div>
+                <label class="text-[9px] font-bold text-slate-500 uppercase">Batch Start</label>
+                <input id="season-start-date" type="date" class="w-full p-2 text-xs bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl mt-1" />
+              </div>
+              <div>
+                <label class="text-[9px] font-bold text-slate-500 uppercase">50-Q Finale Date</label>
+                <input id="season-finale-date" type="date" class="w-full p-2 text-xs bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl mt-1" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="text-[10px] font-bold text-slate-500 uppercase">Finale Quiz ID (Optional)</label>
+                <input id="season-finale-quizid" type="text" placeholder="Auto-picks 50-Q test if blank" class="w-full p-2 text-xs bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl mt-1" />
+              </div>
+              <div>
+                <label class="text-[10px] font-bold text-slate-500 uppercase">Winner Announcement</label>
+                <input id="season-winner-text" type="text" placeholder="e.g., Rahul K. won 1-Mo Recharge!" class="w-full p-2 text-xs bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl mt-1" />
+              </div>
+            </div>
+
+            <label class="flex items-center gap-2 p-2.5 rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 text-xs font-bold text-amber-900 dark:text-amber-200 cursor-pointer">
+              <input id="season-reveal-ranks" type="checkbox" class="w-4 h-4 accent-amber-500" />
+              <span>🔓 Unblur & Reveal Final Ranks (Turn ON only after Finale ends)</span>
+            </label>
+
+            <p id="season-save-status" class="text-xs font-medium text-emerald-600"></p>
+
+            <button id="save-season-btn" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold py-3 rounded-xl">
+              💾 Save & Activate Season Settings
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub-Tab 4: Static GK Publisher -->
       <div id="admin-panel-static" class="hidden bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
         <h3 class="font-bold text-xs uppercase text-slate-500 mb-3">Publish Static GK Note</h3>
         <select id="static-subject-select" class="w-full p-2.5 text-xs bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl mb-2.5">
@@ -267,12 +339,12 @@
         <button id="publish-static-btn" class="w-full bg-slate-900 dark:bg-amber-500 dark:text-slate-950 text-white text-xs font-bold py-3 rounded-xl">Publish Static Note</button>
       </div>
 
-      <!-- Sub-Tab 4: News + MCQ In-App E-Book Studio -->
+      <!-- Sub-Tab 5: News + MCQ In-App E-Book Studio -->
       <div id="admin-panel-store" class="hidden">
         <div class="bg-gradient-to-br from-slate-900 to-[#1e3a52] text-white rounded-2xl p-4 shadow-md mb-4 border border-slate-700">
           <span class="px-2 py-0.5 rounded bg-amber-400 text-slate-950 text-[10px] font-extrabold uppercase">📚 1-Click In-App E-Book Studio</span>
           <h3 class="font-extrabold text-sm mt-1.5">Publish Categorized News & MCQ E-Books (₹0 • 6 Months)</h3>
-          <p class="text-[11px] text-slate-300 mt-0.5 mb-3">Automatically categorizes into National, Banking, SSC, Railway, UPSC/PCS & Static GK chapters.</p>
+          <p class="text-[11px] text-slate-300 mt-0.5 mb-3">Categorizes into National, Banking, SSC, Railway, UPSC/PCS & Static GK chapters.</p>
 
           <p class="text-[10px] font-bold uppercase text-amber-300 mb-1.5">1. Current Affairs + Static GK Magazine E-Book</p>
           <div class="grid grid-cols-2 gap-2 mb-3">
@@ -359,9 +431,10 @@
   <script type="module">
     import { auth, db, collection, getDocs, query, orderBy, limit, provider, signInWithPopup, signOut, onAuthStateChanged, ADMIN_EMAIL } from "./core/firebase-config.js";
     import { loadDailyFeed, setExamFilter } from "./modules/feed/feed-ui.js";
-    import { loadQuizList } from "./modules/quiz/quiz-engine.js?v=11";
+    import { loadQuizList } from "./modules/quiz/quiz-engine.js?v=12";
     import { loadVaultView } from "./modules/vault/vault-ui.js?v=5";
-    import { publishFromJSON, compileAutoExamMockByDateRange, generateMcqVideoSlides, publishStaticNote, compileAndPreviewEbook, compileAndPublishMcqEbook, loadRecentAdminDocs, loadSpecificMocksAdminList, loadStoreAdminList, generateYouTubeSlides } from "./modules/admin/admin-studio.js?v=6";
+    import { initSeasonSystem } from "./modules/season/season-engine.js?v=1";
+    import { publishFromJSON, compileAutoExamMockByDateRange, generateMcqVideoSlides, publishStaticNote, compileAndPreviewEbook, compileAndPublishMcqEbook, loadRecentAdminDocs, loadSpecificMocksAdminList, loadStoreAdminList, loadSeasonAdminData, saveSeasonSettings, generateYouTubeSlides } from "./modules/admin/admin-studio.js?v=7";
 
     let currentUser = null;
     let latestAlertsCache = [];
@@ -381,7 +454,6 @@
     };
     window.updateSubExamOptions();
 
-    // Default Date Range: Last 7 Days to Today
     const todayIso = new Date().toISOString().slice(0, 10);
     const weekAgoIso = new Date(Date.now() - 7 * 86400000).toISOString().slice(0, 10);
     document.getElementById("mock-to-date").value = todayIso;
@@ -443,6 +515,7 @@
 
     loadDailyFeed();
     checkTestNotifications();
+    initSeasonSystem();
 
     document.querySelectorAll(".exam-pill").forEach(btn => {
       btn.addEventListener("click", () => setExamFilter(btn.dataset.exam));
@@ -462,18 +535,22 @@
           : "nav-btn text-slate-400 font-medium flex flex-col items-center text-[11px]";
       });
 
-      if (tab === "tests") loadQuizList();
+      if (tab === "tests") {
+        initSeasonSystem();
+        loadQuizList();
+      }
       if (tab === "vault") loadVaultView();
     };
 
     window.switchAdminSubTab = function(sub) {
-      ["ca", "examtest", "static", "store"].forEach(s => {
+      ["ca", "examtest", "season", "static", "store"].forEach(s => {
         document.getElementById(`admin-panel-${s}`).classList.add("hidden");
-        document.getElementById(`subtab-${s}`).className = "py-2 rounded-xl bg-slate-800 text-slate-300 text-[10px] font-semibold";
+        document.getElementById(`subtab-${s}`).className = "py-2 rounded-xl bg-slate-800 text-slate-300 text-[9px] font-semibold";
       });
       document.getElementById(`admin-panel-${sub}`).classList.remove("hidden");
-      document.getElementById(`subtab-${sub}`).className = "py-2 rounded-xl bg-amber-500 text-slate-950 text-[10px] font-bold";
+      document.getElementById(`subtab-${sub}`).className = "py-2 rounded-xl bg-amber-500 text-slate-950 text-[9px] font-bold";
       if (sub === "examtest") loadSpecificMocksAdminList();
+      if (sub === "season") loadSeasonAdminData();
       if (sub === "store") loadStoreAdminList();
     };
 
@@ -485,6 +562,7 @@
       } else {
         loginBtn.innerText = "Sign In";
       }
+      initSeasonSystem();
     });
 
     document.getElementById("user-login-btn").addEventListener("click", async () => {
@@ -511,6 +589,7 @@
     document.getElementById("publish-json-btn").addEventListener("click", publishFromJSON);
     document.getElementById("publish-specific-mock-btn").addEventListener("click", compileAutoExamMockByDateRange);
     document.getElementById("gen-mcq-video-slides-btn").addEventListener("click", generateMcqVideoSlides);
+    document.getElementById("save-season-btn").addEventListener("click", saveSeasonSettings);
     document.getElementById("publish-static-btn").addEventListener("click", publishStaticNote);
     document.getElementById("compile-weekly-ebook-btn").addEventListener("click", () => compileAndPreviewEbook(7));
     document.getElementById("compile-monthly-ebook-btn").addEventListener("click", () => compileAndPreviewEbook(30));
