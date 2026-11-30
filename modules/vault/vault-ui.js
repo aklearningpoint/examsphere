@@ -81,7 +81,7 @@ async function renderVaultSubContent() {
       area.innerHTML = `
         <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 text-center border border-slate-200 dark:border-slate-800">
           <p class="font-bold text-slate-800 dark:text-white text-sm">No E-Books Published Yet</p>
-          <p class="text-xs text-slate-500 mt-1">Weekly & Monthly ExamPulse E-Books will appear here.</p>
+          <p class="text-xs text-slate-500 mt-1">Weekly & Monthly ExamSphere E-Books will appear here.</p>
         </div>`;
       return;
     }
