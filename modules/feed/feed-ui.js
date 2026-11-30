@@ -64,7 +64,7 @@ function updateGamificationUI() {
 export async function loadDailyFeed() {
   updateGamificationUI();
   const container = document.getElementById("feed-container");
-  container.innerHTML = `<div class="text-center py-10 text-slate-400 text-sm">Loading ExamPulse Feed...</div>`;
+  container.innerHTML = `<div class="text-center py-10 text-slate-400 text-sm">Loading ExamSphere Feed...</div>`;
 
   try {
     const q = query(collection(db, "daily_feed"), orderBy("date", "desc"), limit(7));
@@ -239,7 +239,7 @@ window.toggleAudioBriefing = function() {
   const topHeadlines = allArticles.slice(0, 6).map((a, i) => `News ${i + 1}: ${a.title_en}.`).join(" ");
   if (!topHeadlines) return;
 
-  const utter = new SpeechSynthesisUtterance(`Welcome to ExamPulse Daily Audio Briefing. ${topHeadlines}`);
+  const utter = new SpeechSynthesisUtterance(`Welcome to ExamSphere Daily Audio Briefing. ${topHeadlines}`);
   utter.lang = "en-IN";
   utter.rate = 0.95;
   utter.onend = () => {
