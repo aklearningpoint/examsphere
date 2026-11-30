@@ -9,7 +9,6 @@ function chunkIntoTens(arr) {
   return chunks;
 }
 
-// Fisher-Yates Unbiased Random Shuffle
 function shuffleArray(array) {
   const arr = [...array];
   for (let i = arr.length - 1; i > 0; i--) {
@@ -41,7 +40,6 @@ function matchesFilter(qObj, examGroup, levelFilter) {
   return true;
 }
 
-// Helper: Fetch & Shuffle Questions Across a Date Range from Firestore
 async function collectQuestionsInDateRange(fromDate, toDate, examGroup, levelFilter) {
   const q = query(
     collection(db, "quizzes"),
@@ -54,7 +52,7 @@ async function collectQuestionsInDateRange(fromDate, toDate, examGroup, levelFil
   const uniqueMap = new Map();
   snap.docs.forEach(d => {
     const data = d.data();
-    if (data.is_specific_mock) return; // Pull from original daily question bank
+    if (data.is_specific_mock) return;
     (data.questions || []).forEach(item => {
       if (matchesFilter(item, examGroup, levelFilter)) {
         uniqueMap.set(item.question_en, { ...item, _sourceDate: data.date });
@@ -69,7 +67,7 @@ async function collectQuestionsInDateRange(fromDate, toDate, examGroup, levelFil
 export async function publishFromJSON() {
   const raw = document.getElementById("admin-json-input").value.trim();
   const statusEl = document.getElementById("admin-status");
-  if (!raw) return alert("Please paste the AI-generated JSON first.");
+  if (!raw) return alert("Please paste the JSON payload first.");
 
   try {
     const data = JSON.parse(raw);
@@ -77,7 +75,7 @@ export async function publishFromJSON() {
       throw new Error("JSON must include 'date' (YYYY-MM-DD) and an 'articles' array.");
     }
 
-    statusEl.innerText = "Merging & Publishing to Firebase...";
+    statusEl.innerText = "Merging and publishing to Firebase...";
 
     const feedRef = doc(db, "daily_feed", data.date);
     const existingFeed = await getDoc(feedRef);
@@ -119,7 +117,7 @@ export async function publishFromJSON() {
   }
 }
 
-// 2. Zero-JSON Date-Range Auto-Shuffled Exam Mock Compiler (Splits into 10-Q Sets)
+// 2. Zero-JSON Date-Range Auto-Shuffled Exam Mock Compiler
 export async function compileAutoExamMockByDateRange() {
   const fromDate = document.getElementById("mock-from-date").value;
   const toDate = document.getElementById("mock-to-date").value;
@@ -136,7 +134,7 @@ export async function compileAutoExamMockByDateRange() {
 
   if (!fromDate || !toDate) return alert("Please select both From Date and To Date.");
 
-  statusEl.innerText = "Collecting & shuffling questions from selected date range...";
+  statusEl.innerText = "Collecting and shuffling questions from the selected date range...";
 
   try {
     const shuffledPool = await collectQuestionsInDateRange(fromDate, toDate, examGroup, levelFilter);
@@ -176,7 +174,7 @@ export async function compileAutoExamMockByDateRange() {
       });
     }
 
-    statusEl.innerText = `Success! Compiled & published ${tenQuestionSets.length} Shuffled Set(s) (${selectedQuestions.length} Qs total) for ${subExam} ${examYear}!`;
+    statusEl.innerText = `Success! Compiled and published ${tenQuestionSets.length} shuffled set(s) (${selectedQuestions.length} questions total) for ${subExam} ${examYear}.`;
     document.getElementById("mock-title-input").value = "";
     loadSpecificMocksAdminList();
   } catch (err) {
@@ -184,7 +182,7 @@ export async function compileAutoExamMockByDateRange() {
   }
 }
 
-// 3. YouTube Shorts & Video MCQ Slide Deck Generator (With Direct PDF Download Button)
+// 3. YouTube Shorts & Video MCQ Slide Deck Generator
 export async function generateMcqVideoSlides() {
   const fromDate = document.getElementById("mock-from-date").value;
   const toDate = document.getElementById("mock-to-date").value;
@@ -195,7 +193,7 @@ export async function generateMcqVideoSlides() {
   const statusEl = document.getElementById("mock-publish-status");
 
   if (!fromDate || !toDate) return alert("Please select From Date and To Date first.");
-  statusEl.innerText = "Building YouTube MCQ Slides...";
+  statusEl.innerText = "Building ExamSphere YouTube MCQ Slides...";
 
   try {
     const pool = await collectQuestionsInDateRange(fromDate, toDate, examGroup, levelFilter);
@@ -205,13 +203,13 @@ export async function generateMcqVideoSlides() {
     }
 
     const slidesData = pool.slice(0, requestedCount);
-    statusEl.innerText = `Opened ${slidesData.length} YouTube MCQ Slides in new tab!`;
+    statusEl.innerText = `Opened ${slidesData.length} YouTube MCQ Slides in a new tab.`;
 
     const win = window.open("", "_blank");
     const slidesHtml = slidesData.map((q, idx) => `
       <section class="slide">
         <div class="top-bar">
-          <span class="badge">ExamPulse • ${subExam}</span>
+          <span class="badge">ExamSphere • ${subExam}</span>
           <span class="qnum">Q.${idx + 1} / ${slidesData.length}</span>
         </div>
 
@@ -241,7 +239,7 @@ export async function generateMcqVideoSlides() {
     win.document.write(`
       <html>
       <head>
-        <title>ExamPulse_MCQ_Slides_${subExam}</title>
+        <title>ExamSphere_MCQ_Slides_${subExam}</title>
         <style>
           body { font-family: 'Segoe UI', system-ui, sans-serif; background: #090d16; color: white; margin: 0; padding: 16px; display: flex; flex-direction: column; align-items: center; }
           .controls { position: sticky; top: 10px; z-index: 20; background: #1e293b; padding: 10px 14px; border-radius: 12px; display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; border: 1px solid #334155; }
@@ -291,6 +289,80 @@ export async function generateMcqVideoSlides() {
   }
 }
 
+// 4. Season & Prize Manager (Load & Save)
+export async function loadSeasonAdminData() {
+  try {
+    const snap = await getDoc(doc(db, "app_config", "active_season"));
+    if (snap.exists()) {
+      const s = snap.data();
+      document.getElementById("season-title-input").value = s.title || "";
+      document.getElementById("season-reg-end").value = s.regEndDate || "";
+      document.getElementById("season-start-date").value = s.startDate || "";
+      document.getElementById("season-finale-date").value = s.finaleDate || "";
+      document.getElementById("season-finale-quizid").value = s.finaleQuizId || "";
+      document.getElementById("season-winner-text").value = s.winnerText || "";
+      document.getElementById("season-reveal-ranks").checked = Boolean(s.revealRanks);
+    }
+
+    const usersSnap = await getDocs(query(collection(db, "users"), limit(200)));
+    let passClaims = 0;
+    let finaleClaims = 0;
+    let waitlistCount = 0;
+
+    usersSnap.docs.forEach(d => {
+      const u = d.data();
+      if (u.season_progress?.registered) passClaims++;
+      if (u.season_progress?.finaleBooked) finaleClaims++;
+      if (u.next_batch_waitlist) waitlistCount++;
+    });
+
+    document.getElementById("stat-pass-claims").innerText = passClaims;
+    document.getElementById("stat-finale-claims").innerText = finaleClaims;
+    document.getElementById("stat-waitlist-claims").innerText = waitlistCount;
+  } catch (err) {
+    console.warn("Season admin load error:", err.message);
+  }
+}
+
+export async function saveSeasonSettings() {
+  const title = document.getElementById("season-title-input").value.trim();
+  const regEndDate = document.getElementById("season-reg-end").value;
+  const startDate = document.getElementById("season-start-date").value;
+  const finaleDate = document.getElementById("season-finale-date").value;
+  const finaleQuizId = document.getElementById("season-finale-quizid").value.trim();
+  const winnerText = document.getElementById("season-winner-text").value.trim();
+  const revealRanks = document.getElementById("season-reveal-ranks").checked;
+  const statusEl = document.getElementById("season-save-status");
+
+  if (!title || !regEndDate || !startDate || !finaleDate) {
+    return alert("Please enter Batch Title, Registration Last Date, Start Date, and Finale Date.");
+  }
+
+  try {
+    const existing = await getDoc(doc(db, "app_config", "active_season"));
+    const prevSeasonId = existing.exists() && existing.data().startDate === startDate
+      ? existing.data().seasonId
+      : `season_${startDate}_${Date.now()}`;
+
+    await setDoc(doc(db, "app_config", "active_season"), {
+      seasonId: prevSeasonId,
+      title,
+      regEndDate,
+      startDate,
+      finaleDate,
+      finaleQuizId,
+      winnerText,
+      revealRanks,
+      updatedAt: new Date().toISOString()
+    });
+
+    statusEl.innerText = "Season settings saved and activated live!";
+    loadSeasonAdminData();
+  } catch (err) {
+    statusEl.innerText = `Error: ${err.message}`;
+  }
+}
+
 export async function loadSpecificMocksAdminList() {
   const listEl = document.getElementById("admin-specific-mocks-list");
   if (!listEl) return;
@@ -305,7 +377,7 @@ export async function loadSpecificMocksAdminList() {
         <div>
           <span class="px-2 py-0.5 rounded bg-[#285577] text-white text-[9px] font-bold uppercase">${m.sub_exam} • ${m.exam_year}</span>
           <p class="text-xs font-bold text-slate-800 dark:text-white mt-1">${m.title}</p>
-          <p class="text-[10px] text-slate-500">${(m.questions || []).length} Qs • ${m.difficulty}</p>
+          <p class="text-[10px] text-slate-500">${(m.questions || []).length} Qs • ${m.difficulty} • ID: ${d.id}</p>
         </div>
         <button onclick="window.deleteSpecificMock('${d.id}')" class="px-2.5 py-1 bg-red-100 text-red-700 rounded-lg text-xs font-semibold">Delete</button>
       </div>`;
@@ -318,11 +390,11 @@ window.deleteSpecificMock = async function(quizId) {
   loadSpecificMocksAdminList();
 };
 
-// 4. Weekly/Monthly Current Affairs News E-Book Publisher
+// 5. Weekly/Monthly Current Affairs News E-Book Publisher
 export async function compileAndPreviewEbook(daysCount = 7) {
   const statusEl = document.getElementById("ebook-compile-status");
   const periodLabel = daysCount === 7 ? "Weekly" : "Monthly";
-  statusEl.innerText = `Compiling & Publishing ${periodLabel} News E-Book...`;
+  statusEl.innerText = `Compiling and publishing ${periodLabel} News E-Book...`;
 
   try {
     const feedSnap = await getDocs(query(collection(db, "daily_feed"), orderBy("date", "desc"), limit(daysCount)));
@@ -392,18 +464,18 @@ export async function compileAndPreviewEbook(daysCount = 7) {
       createdAt: new Date().toISOString()
     });
 
-    statusEl.innerText = `Published "${ebookTitle}" to E-Book Store at ₹0 (6-Month Validity)!`;
+    statusEl.innerText = `Published "${ebookTitle}" to E-Book Store at ₹0 (6-Month Validity).`;
     loadStoreAdminList();
   } catch (err) {
     statusEl.innerText = `Error publishing News E-Book: ${err.message}`;
   }
 }
 
-// 5. Weekly/Monthly Categorized MCQ Question Bank E-Book Publisher
+// 6. Weekly/Monthly Categorized MCQ Question Bank E-Book Publisher
 export async function compileAndPublishMcqEbook(daysCount = 7) {
   const statusEl = document.getElementById("ebook-compile-status");
   const periodLabel = daysCount === 7 ? "Weekly" : "Monthly";
-  statusEl.innerText = `Compiling & Publishing ${periodLabel} Categorized MCQ E-Book...`;
+  statusEl.innerText = `Compiling and publishing ${periodLabel} Categorized MCQ E-Book...`;
 
   try {
     const qSnap = await getDocs(query(collection(db, "quizzes"), orderBy("date", "desc"), limit(daysCount)));
@@ -460,14 +532,13 @@ export async function compileAndPublishMcqEbook(daysCount = 7) {
       createdAt: new Date().toISOString()
     });
 
-    statusEl.innerText = `Published "${ebookTitle}" (${totalMcqs} MCQs) to E-Book Store at ₹0!`;
+    statusEl.innerText = `Published "${ebookTitle}" (${totalMcqs} MCQs) to E-Book Store at ₹0.`;
     loadStoreAdminList();
   } catch (err) {
     statusEl.innerText = `Error publishing MCQ E-Book: ${err.message}`;
   }
 }
 
-// 6. Publish Static GK Topic Note
 export async function publishStaticNote() {
   const subject = document.getElementById("static-subject-select").value;
   const title = document.getElementById("static-title-input").value.trim();
@@ -571,7 +642,7 @@ export function generateYouTubeSlides() {
   const win = window.open("", "_blank");
   const slidesHtml = (data.articles || []).map((a, i) => `
     <section class="slide">
-      <div class="tag">ExamPulse Daily GK • ${data.date} | Slide ${i + 1}</div>
+      <div class="tag">ExamSphere Daily GK • ${data.date} | Slide ${i + 1}</div>
       <h1>${a.title_en}</h1>
       <h2>${a.title_hi || ""}</h2>
       <div class="box">
@@ -585,7 +656,7 @@ export function generateYouTubeSlides() {
   `).join("");
 
   win.document.write(`
-    <html><head><title>ExamPulse Slides - ${data.date}</title>
+    <html><head><title>ExamSphere Slides - ${data.date}</title>
     <style>
       body { font-family: system-ui, sans-serif; background: #0f172a; color: white; margin: 0; padding: 20px; }
       .slide { background: #1e293b; border: 2px solid #334155; border-radius: 16px; padding: 40px; margin-bottom: 30px; min-height: 75vh; display: flex; flex-direction: column; justify-content: center; page-break-after: always; }
