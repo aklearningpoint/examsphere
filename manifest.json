@@ -1,12 +1,10 @@
 {
-  "name": "ExamPulse - Daily GK, Analysis & Mock Tests",
-  "short_name": "ExamPulse",
-  "description": "All-India Competitive Exam Current Affairs, Static GK, and Mock Tests",
+  "name": "ExamSphere - Daily GK, Current Affairs & Mock Tests",
+  "short_name": "ExamSphere",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#0f172a",
   "theme_color": "#0f172a",
-  "orientation": "portrait",
   "icons": [
     {
       "src": "./assets/icons/logo.png",
