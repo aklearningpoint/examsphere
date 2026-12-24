@@ -94,6 +94,7 @@
     <section id="view-feed">
       <!-- Dynamic Season / Monthly Pass & Mystery Leaderboard Card -->
       <div id="season-promo-banner" class="mb-3.5"></div>
+      <div id="cash-challenge-banner" class="mb-3.5"></div>
 
       <!-- Daily Aspirant Mission -->
       <div class="bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950 text-white rounded-2xl p-4 mb-3.5 shadow-md border border-slate-700/70">
@@ -436,6 +437,7 @@
     import { loadQuizList } from "./modules/quiz/quiz-engine.js?v=12";
     import { loadVaultView } from "./modules/vault/vault-ui.js?v=5";
     import { initSeasonSystem } from "./modules/season/season-engine.js?v=1";
+    import { initCashChallenge } from "./modules/cash-challenge/challenge-engine.js";
     import { publishFromJSON, compileAutoExamMockByDateRange, generateMcqVideoSlides, publishStaticNote, compileAndPreviewEbook, compileAndPublishMcqEbook, loadRecentAdminDocs, loadSpecificMocksAdminList, loadStoreAdminList, loadSeasonAdminData, saveSeasonSettings, generateYouTubeSlides } from "./modules/admin/admin-studio.js?v=7";
 
     let currentUser = null;
@@ -518,6 +520,7 @@
     loadDailyFeed();
     checkTestNotifications();
     initSeasonSystem();
+    initCashChallenge();
 
     document.querySelectorAll(".exam-pill").forEach(btn => {
       btn.addEventListener("click", () => setExamFilter(btn.dataset.exam));
@@ -539,6 +542,7 @@
 
       if (tab === "tests") {
         initSeasonSystem();
+        initCashChallenge();
         loadQuizList();
       }
       if (tab === "vault") loadVaultView();
@@ -565,6 +569,7 @@
         loginBtn.innerText = "Sign In";
       }
       initSeasonSystem();
+      initCashChallenge();
     });
 
     document.getElementById("user-login-btn").addEventListener("click", async () => {
