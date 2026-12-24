@@ -40,6 +40,13 @@ function formatReadableDate(dateStr) {
   return dt.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
 }
 
+function formatMonthLabel(monthKey) {
+  if (!monthKey || monthKey === "Other") return "Other";
+  const [y, m] = monthKey.split("-");
+  const dt = new Date(Number(y), Number(m) - 1, 1);
+  return dt.toLocaleDateString("en-IN", { month: "long", year: "numeric" });
+}
+
 function syncThemeIcon() {
   const btn = document.getElementById("theme-toggle-btn");
   if (btn) btn.innerText = document.documentElement.classList.contains("dark") ? "☀️" : "🌙";
@@ -56,8 +63,7 @@ async function loadArchiveFeed() {
   container.innerHTML = `<div class="text-center py-10 text-slate-400 text-sm">Loading Date-Wise Archive...</div>`;
 
   try {
-    // Past 30 days tak ke published daily_feed docs load honge
-    const q = query(collection(db, "daily_feed"), orderBy("date", "desc"), limit(30));
+    const q = query(collection(db, "daily_feed"), orderBy("date", "desc"), limit(120));
     const snap = await getDocs(q);
 
     if (snap.empty) {
@@ -82,12 +88,6 @@ async function loadArchiveFeed() {
   } catch (err) {
     container.innerHTML = `<div class="text-red-500 text-sm p-4">Error loading archive: ${err.message}</div>`;
   }
-}
-
-function formatMonthLabel(monthKey) {
-  const [y, m] = monthKey.split("-");
-  const dt = new Date(Number(y), Number(m) - 1, 1);
-  return dt.toLocaleDateString("en-IN", { month: "long", year: "numeric" });
 }
 
 function renderDateWiseArchive() {
@@ -186,71 +186,6 @@ function renderDateWiseArchive() {
           </div>
         </summary>
         <div class="p-2.5">${datesHtml}</div>
-      </details>
-    `;
-  }).join("");
-}
-
-  // Group by date
-  const groups = {};
-  filtered.forEach(item => {
-    const d = item._date || "Unknown";
-    if (!groups[d]) groups[d] = [];
-    groups[d].push(item);
-  });
-
-  const sortedDates = Object.keys(groups).sort((a, b) => b.localeCompare(a));
-
-  container.innerHTML = sortedDates.map((dateStr, idx) => {
-    const items = groups[dateStr];
-    const isToday = dateStr === todayKey;
-    // Sirf aaj ki date automatically expanded rahegi; agle din purani date collapse ho jayegi
-    const shouldOpen = isToday;
-    const labelPrefix = isToday ? "Today • " : "";
-
-    return `
-      <details class="date-folder mb-3 bg-white dark:bg-slate-900 rounded-2xl border ${isToday ? "border-amber-400/80 dark:border-amber-500/60" : "border-slate-200 dark:border-slate-800"} overflow-hidden shadow-sm" ${shouldOpen ? "open" : ""}>
-        <summary class="flex items-center justify-between px-4 py-3 cursor-pointer border-slate-100 dark:border-slate-800 ${isToday ? "bg-amber-50/70 dark:bg-amber-500/10" : "bg-slate-50/70 dark:bg-slate-800/40"}">
-          <div class="flex items-center gap-2">
-            <span class="text-sm">${isToday ? "📰" : "📁"}</span>
-            <div>
-              <p class="text-xs font-extrabold text-slate-900 dark:text-white">${labelPrefix}${formatReadableDate(dateStr)}</p>
-              <p class="text-[10px] text-slate-500 dark:text-slate-400">${dateStr}</p>
-            </div>
-          </div>
-          <div class="flex items-center gap-2">
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isToday ? "bg-amber-400 text-slate-950" : "bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200"}">${items.length} News</span>
-            <span class="folder-arrow text-slate-400 text-xs">▼</span>
-          </div>
-        </summary>
-
-        <div class="p-3 space-y-2.5">
-          ${items.map(item => {
-            const globalIdx = allArticles.indexOf(item);
-            const isSaved = saved.includes(item.title_en);
-            const isRead = readToday.includes(item.title_en);
-
-            return `
-              <div class="rounded-xl p-3.5 border ${isRead ? "border-emerald-200/80 dark:border-emerald-800/60" : "border-slate-200/80 dark:border-slate-800"} bg-white dark:bg-slate-950/40">
-                <div class="flex items-center justify-between mb-1.5">
-                  <span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase bg-blue-50 dark:bg-blue-500/15 text-blue-700 dark:text-blue-300">${item.category || "General"}</span>
-                  <button onclick="window.toggleBookmarkArticle(${globalIdx})" class="w-7 h-7 rounded-full flex items-center justify-center text-sm ${isSaved ? "bg-amber-100 dark:bg-amber-500/20 text-amber-600" : "bg-slate-100 dark:bg-slate-800 text-slate-400"}">
-                    ${isSaved ? "★" : "☆"}
-                  </button>
-                </div>
-                <h3 class="font-bold text-slate-900 dark:text-white text-[14px] leading-snug mb-1">${item.title_en}</h3>
-                <p class="text-slate-600 dark:text-slate-400 text-xs leading-relaxed mb-2">${item.title_hi || ""}</p>
-                <div class="flex items-center justify-between text-[10px] text-slate-400 mb-2.5">
-                  <span>🎯 ${(item.exams || ["All Exams"]).join(" • ")}</span>
-                  <span>${isRead ? "✅ Read" : "⏱ 1 min read"}</span>
-                </div>
-                <button onclick="window.openAnalysisModal(${globalIdx})" class="w-full bg-slate-900 dark:bg-slate-800 hover:bg-slate-800 text-white text-xs font-semibold py-2.5 rounded-xl active:scale-95 transition">
-                  Read 360° Analysis
-                </button>
-              </div>
-            `;
-          }).join("")}
-        </div>
       </details>
     `;
   }).join("");
