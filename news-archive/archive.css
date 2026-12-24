@@ -1,0 +1,16 @@
+/* Native <details> marker hide aur smooth arrow rotation */
+details.date-folder > summary {
+  list-style: none;
+}
+details.date-folder > summary::-webkit-details-marker {
+  display: none;
+}
+details.date-folder[open] .folder-arrow {
+  transform: rotate(180deg);
+}
+details.date-folder[open] > summary {
+  border-bottom-width: 1px;
+}
+.folder-arrow {
+  transition: transform 0.2s ease;
+}
