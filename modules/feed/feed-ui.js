@@ -5,8 +5,16 @@ let currentFilter = "ALL";
 let currentLang = "EN";
 let isSpeaking = false;
 
-// Local Gamification & Bookmark State
-const todayKey = new Date().toISOString().slice(0, 10);
+// Local date key (IST safe)
+function getTodayKey() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, "0");
+  const d = String(now.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+const todayKey = getTodayKey();
 
 function getSavedTitles() {
   try {
@@ -25,8 +33,22 @@ function getReadToday() {
   }
 }
 
+function formatReadableDate(dateStr) {
+  if (!dateStr) return "Unknown Date";
+  const parts = dateStr.split("-");
+  if (parts.length !== 3) return dateStr;
+  const dt = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+  return dt.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+}
+
+function formatMonthLabel(monthKey) {
+  if (!monthKey || monthKey === "Other") return "Other";
+  const [y, m] = monthKey.split("-");
+  const dt = new Date(Number(y), Number(m) - 1, 1);
+  return dt.toLocaleDateString("en-IN", { month: "long", year: "numeric" });
+}
+
 function updateGamificationUI() {
-  // 1. Streak Tracking
   const lastVisit = localStorage.getItem("ep_last_visit");
   let streak = parseInt(localStorage.getItem("ep_streak") || "1", 10);
   if (lastVisit && lastVisit !== todayKey) {
@@ -36,7 +58,6 @@ function updateGamificationUI() {
   localStorage.setItem("ep_last_visit", todayKey);
   localStorage.setItem("ep_streak", String(streak));
 
-  // 2. XP & Daily Mission
   const xp = parseInt(localStorage.getItem("ep_xp") || "0", 10);
   const reads = getReadToday().length;
   const capped = Math.min(reads, 5);
@@ -64,34 +85,68 @@ function updateGamificationUI() {
 export async function loadDailyFeed() {
   updateGamificationUI();
   const container = document.getElementById("feed-container");
-  container.innerHTML = `<div class="text-center py-10 text-slate-400 text-sm">Loading ExamSphere Feed...</div>`;
+  container.innerHTML = `<div class="text-center py-10 text-slate-500 text-base">Loading ExamSphere Feed...</div>`;
 
   try {
-    const q = query(collection(db, "daily_feed"), orderBy("date", "desc"), limit(7));
+    const q = query(collection(db, "daily_feed"), orderBy("date", "desc"), limit(180));
     const snap = await getDocs(q);
 
     if (snap.empty) {
       container.innerHTML = `
         <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 text-center border border-slate-200 dark:border-slate-800 shadow-sm">
-          <p class="text-slate-600 dark:text-slate-300 font-medium">No current affairs published yet.</p>
-          <p class="text-xs text-slate-400 mt-1">Tap the admin key icon in the top-right corner to publish daily content.</p>
+          <p class="text-slate-600 dark:text-slate-300 font-medium text-base">No current affairs published yet.</p>
         </div>`;
       return;
     }
 
     allArticles = [];
-    snap.docs.forEach(d => {
+    let latestDate = "";
+    snap.docs.forEach((d, idx) => {
       const data = d.data();
+      if (idx === 0) latestDate = data.date || "";
       (data.articles || []).forEach(art => {
         allArticles.push({ ...art, _date: data.date });
       });
     });
 
-    document.getElementById("feed-date-label").innerText = `Latest: ${snap.docs[0].data().date} (${allArticles.length} Posts)`;
+    const labelEl = document.getElementById("feed-date-label");
+    if (labelEl) {
+      labelEl.innerText = `Latest: ${latestDate} (${allArticles.length} Posts)`;
+    }
+
+    // Admin ke liye aaj ki news update reminder check
+    checkAdminDailyReminder(latestDate);
+
     renderArticles();
   } catch (err) {
     container.innerHTML = `<div class="text-red-500 text-sm p-4">Error loading feed: ${err.message}</div>`;
   }
+}
+
+// 3. Admin Self-Reminder Banner (Sirf jab aaj ki date ka news publish na hua ho)
+function checkAdminDailyReminder(latestDate) {
+  const existingBanner = document.getElementById("admin-daily-reminder");
+  if (existingBanner) existingBanner.remove();
+
+  // Sirf tab dikhega jab latest published date aaj se purani ho
+  if (!latestDate || latestDate === todayKey) return;
+
+  const container = document.getElementById("feed-container");
+  if (!container || !container.parentNode) return;
+
+  const banner = document.createElement("div");
+  banner.id = "admin-daily-reminder";
+  banner.className = "mb-3.5 p-3.5 rounded-2xl bg-rose-50 dark:bg-rose-500/15 border border-rose-300 dark:border-rose-500/40 flex items-center justify-between gap-2";
+  banner.innerHTML = `
+    <div>
+      <p class="text-xs font-extrabold text-rose-800 dark:text-rose-200">⏰ Today's News Pending (${todayKey})</p>
+      <p class="text-[11px] text-rose-700 dark:text-rose-300">Last update was on ${latestDate}. Publish today's news!</p>
+    </div>
+    <button onclick="document.getElementById('admin-key-btn').click()" class="px-3 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-bold whitespace-nowrap">
+      Update Now
+    </button>
+  `;
+  container.parentNode.insertBefore(banner, container);
 }
 
 export function setExamFilter(exam) {
@@ -120,6 +175,42 @@ window.toggleBookmarkArticle = function(globalIdx) {
   renderArticles();
 };
 
+function renderNewsCard(item, saved, readToday) {
+  const globalIdx = allArticles.indexOf(item);
+  const isSaved = saved.includes(item.title_en);
+  const isRead = readToday.includes(item.title_en);
+
+  return `
+    <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border ${isRead ? "border-emerald-300 dark:border-emerald-800/70" : "border-slate-200 dark:border-slate-800"} shadow-xs transition">
+      <div class="flex items-center justify-between mb-2">
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <span class="px-2.5 py-1 rounded-md text-xs font-bold uppercase bg-blue-50 dark:bg-blue-500/15 text-blue-700 dark:text-blue-300">${item.category || "General"}</span>
+          <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300">🔥 High Yield</span>
+        </div>
+        <button onclick="window.toggleBookmarkArticle(${globalIdx})" title="Save for Revision" class="w-8 h-8 rounded-full flex items-center justify-center text-base ${isSaved ? "bg-amber-100 dark:bg-amber-500/20 text-amber-600" : "bg-slate-100 dark:bg-slate-800 text-slate-400"}">
+          ${isSaved ? "★" : "☆"}
+        </button>
+      </div>
+
+      <h3 class="font-bold text-slate-900 dark:text-white text-base leading-snug mb-1.5">${item.title_en}</h3>
+      <p class="text-slate-600 dark:text-slate-300 text-sm leading-relaxed mb-3">${item.title_hi || ""}</p>
+
+      <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-3">
+        <span>🎯 ${(item.exams || ["All Exams"]).join(" • ")}</span>
+        <span>${isRead ? "✅ Read (+10 XP)" : "⏱ 1 min read"}</span>
+      </div>
+
+      <div class="flex gap-2">
+        <button onclick="window.openAnalysisModal(${globalIdx})" class="flex-1 bg-slate-900 dark:bg-slate-800 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold py-2.5 rounded-xl active:scale-95 transition">
+          Read 360° Analysis
+        </button>
+        <button onclick="window.switchTab('tests')" class="flex-1 bg-amber-50 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-500/30 text-xs sm:text-sm font-semibold py-2.5 rounded-xl active:scale-95 transition">
+          Practice Quiz →
+        </button>
+      </div>
+    </div>`;
+}
+
 function renderArticles() {
   const container = document.getElementById("feed-container");
   const saved = getSavedTitles();
@@ -133,55 +224,104 @@ function renderArticles() {
   }
 
   if (filtered.length === 0) {
-    container.innerHTML = `<div class="bg-white dark:bg-slate-900 rounded-2xl p-8 text-center border border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 text-xs">
+    container.innerHTML = `<div class="bg-white dark:bg-slate-900 rounded-2xl p-8 text-center border border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 text-sm">
       ${currentFilter === "SAVED" ? "No bookmarked articles yet. Tap ☆ on any news card to save it for revision." : "No articles available for this exam category."}
     </div>`;
     return;
   }
 
-  container.innerHTML = filtered.map((item) => {
-    const globalIdx = allArticles.indexOf(item);
-    const isSaved = saved.includes(item.title_en);
-    const isRead = readToday.includes(item.title_en);
+  // Group: Today (open) -> Current Month (Earlier) -> Former Months
+  const todayItems = [];
+  const monthGroups = {};
+
+  filtered.forEach(item => {
+    const d = item._date || "Unknown";
+    if (d === todayKey) {
+      todayItems.push(item);
+      return;
+    }
+    const m = d.length >= 7 ? d.slice(0, 7) : "Other";
+    if (!monthGroups[m]) monthGroups[m] = {};
+    if (!monthGroups[m][d]) monthGroups[m][d] = [];
+    monthGroups[m][d].push(item);
+  });
+
+  let html = "";
+
+  // 1. Today's News (Directly Open on Home Screen)
+  if (todayItems.length > 0) {
+    html += `
+      <details class="mb-4 bg-white dark:bg-slate-900 rounded-2xl border-2 border-amber-400 dark:border-amber-500 overflow-hidden shadow-sm" open>
+        <summary class="list-none flex items-center justify-between px-4 py-3.5 cursor-pointer bg-amber-50 dark:bg-amber-500/15 border-b border-amber-200/80 dark:border-amber-500/30">
+          <div class="flex items-center gap-2.5">
+            <span class="text-lg">📰</span>
+            <div>
+              <p class="text-base font-extrabold text-slate-900 dark:text-white leading-tight">Today • ${formatReadableDate(todayKey)}</p>
+              <p class="text-xs text-amber-800 dark:text-amber-300 font-medium">Latest Daily News</p>
+            </div>
+          </div>
+          <span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-amber-400 text-slate-950">${todayItems.length}</span>
+        </summary>
+        <div class="p-3 space-y-3 bg-slate-50/50 dark:bg-slate-950/30">
+          ${todayItems.map(item => renderNewsCard(item, saved, readToday)).join("")}
+        </div>
+      </details>
+    `;
+  }
+
+  // 2. Current Month (Earlier) & Former Months
+  const currentMonthKey = todayKey.slice(0, 7);
+  const sortedMonths = Object.keys(monthGroups).sort((a, b) => b.localeCompare(a));
+
+  html += sortedMonths.map(monthKey => {
+    const datesObj = monthGroups[monthKey];
+    const sortedDates = Object.keys(datesObj).sort((a, b) => b.localeCompare(a));
+    const totalInMonth = sortedDates.reduce((sum, d) => sum + datesObj[d].length, 0);
+    const isCurrentMonth = monthKey === currentMonthKey;
+
+    const datesHtml = sortedDates.map(dateStr => {
+      const items = datesObj[dateStr];
+      return `
+        <details class="mb-2.5 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+          <summary class="list-none flex items-center justify-between px-4 py-3 cursor-pointer bg-slate-50 dark:bg-slate-800/50">
+            <div class="flex items-center gap-2.5">
+              <span class="text-base">📄</span>
+              <span class="text-sm font-bold text-slate-900 dark:text-white">${formatReadableDate(dateStr)}</span>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-slate-200">${items.length}</span>
+          </summary>
+          <div class="p-3 space-y-3">
+            ${items.map(item => renderNewsCard(item, saved, readToday)).join("")}
+          </div>
+        </details>
+      `;
+    }).join("");
+
+    const monthTitle = isCurrentMonth
+      ? `${formatMonthLabel(monthKey)} (Earlier)`
+      : formatMonthLabel(monthKey);
 
     return `
-      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border ${isRead ? "border-emerald-200/80 dark:border-emerald-800/60" : "border-slate-200/90 dark:border-slate-800"} shadow-sm mb-3 transition">
-        <div class="flex items-center justify-between mb-2">
-          <div class="flex items-center gap-1.5 flex-wrap">
-            <span class="px-2.5 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wide bg-blue-50 dark:bg-blue-500/15 text-blue-700 dark:text-blue-300">${item.category || "General"}</span>
-            <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300">🔥 High Yield</span>
-            <span class="text-[10px] font-medium text-slate-400">${item._date || ""}</span>
+      <details class="mb-3.5 bg-white/70 dark:bg-slate-900/70 rounded-2xl border border-slate-300 dark:border-slate-700 overflow-hidden shadow-sm">
+        <summary class="list-none flex items-center justify-between px-4 py-3.5 cursor-pointer bg-slate-900 dark:bg-slate-800 text-white">
+          <div class="flex items-center gap-2.5">
+            <span class="text-base">📅</span>
+            <span class="text-sm sm:text-base font-extrabold tracking-wide">${monthTitle}</span>
           </div>
-          <button onclick="window.toggleBookmarkArticle(${globalIdx})" title="Save for Revision" class="w-7 h-7 rounded-full flex items-center justify-center text-sm ${isSaved ? "bg-amber-100 dark:bg-amber-500/20 text-amber-600" : "bg-slate-100 dark:bg-slate-800 text-slate-400"}">
-            ${isSaved ? "★" : "☆"}
-          </button>
-        </div>
-
-        <h3 class="font-bold text-slate-900 dark:text-white text-[15px] leading-snug mb-1">${item.title_en}</h3>
-        <p class="text-slate-600 dark:text-slate-400 text-xs leading-relaxed mb-2.5">${item.title_hi || ""}</p>
-
-        <div class="flex items-center justify-between text-[10px] text-slate-400 mb-3">
-          <span>🎯 ${(item.exams || ["All Exams"]).join(" • ")}</span>
-          <span>${isRead ? "✅ Read (+10 XP)" : "⏱ 1 min read"}</span>
-        </div>
-
-        <div class="flex gap-2">
-          <button onclick="window.openAnalysisModal(${globalIdx})" class="flex-1 bg-slate-900 dark:bg-slate-800 hover:bg-slate-800 text-white text-xs font-semibold py-2.5 rounded-xl active:scale-95 transition">
-            Read 360° Analysis
-          </button>
-          <button onclick="window.switchTab('tests')" class="flex-1 bg-amber-50 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-500/30 text-xs font-semibold py-2.5 rounded-xl active:scale-95 transition">
-            Practice Quiz →
-          </button>
-        </div>
-      </div>`;
+          <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-white/15 text-amber-300">${totalInMonth} News</span>
+        </summary>
+        <div class="p-3">${datesHtml}</div>
+      </details>
+    `;
   }).join("");
+
+  container.innerHTML = html;
 }
 
 window.openAnalysisModal = function(idx) {
   const item = allArticles[idx];
   if (!item) return;
 
-  // Award +10 XP & update daily mission on first read
   const reads = getReadToday();
   if (!reads.includes(item.title_en)) {
     reads.push(item.title_en);
@@ -199,7 +339,7 @@ window.openAnalysisModal = function(idx) {
 
 window.toggleAnalysisLang = function() {
   currentLang = currentLang === "EN" ? "HI" : "EN";
-  const idx = parseInt(document.getElementById("analysis-modal").dataset.idx);
+  const idx = parseInt(document.getElementById("analysis-modal").dataset.idx, 10);
   renderAnalysisContent(allArticles[idx]);
 };
 
@@ -213,7 +353,7 @@ function renderAnalysisContent(item) {
   document.getElementById("modal-title").innerText = isEn ? item.title_en : (item.title_hi || item.title_en);
 
   const facts = isEn ? (item.key_facts_en || []) : (item.key_facts_hi || item.key_facts_en || []);
-  document.getElementById("modal-facts").innerHTML = facts.map(f => `<li class="mb-1.5">• ${f}</li>`).join("");
+  document.getElementById("modal-facts").innerHTML = facts.map(f => `<li class="mb-2">• ${f}</li>`).join("");
 
   const staticLink = isEn ? (item.static_gk_en || "") : (item.static_gk_hi || item.static_gk_en || "");
   document.getElementById("modal-static").innerText = staticLink;
