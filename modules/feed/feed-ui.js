@@ -1,4 +1,5 @@
-import { db, collection, getDocs, query, orderBy, limit } from "../../core/firebase-config.js";
+// Line 1 par auth aur ADMIN_EMAIL import karein:
+import { auth, ADMIN_EMAIL, db, collection, getDocs, query, orderBy, limit } from "../../core/firebase-config.js";
 
 let allArticles = [];
 let currentFilter = "ALL";
@@ -127,6 +128,10 @@ export async function loadDailyFeed() {
 function checkAdminDailyReminder(latestDate) {
   const existingBanner = document.getElementById("admin-daily-reminder");
   if (existingBanner) existingBanner.remove();
+
+  // Sirf Admin ko dikhega
+const user = auth.currentUser;
+if (!user || user.email !== ADMIN_EMAIL) return;
 
   // Sirf tab dikhega jab latest published date aaj se purani ho
   if (!latestDate || latestDate === todayKey) return;
