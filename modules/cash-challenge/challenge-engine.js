@@ -1,7 +1,7 @@
 import { auth, db, doc, getDoc, setDoc, collection, getDocs, query, orderBy, limit, provider, signInWithPopup } from "../../core/firebase-config.js";
 
 // Apna WhatsApp number yahan daalein (bina +, 91 ke saath)
-const ADMIN_WHATSAPP = "91XXXXXXXXXX";
+const ADMIN_WHATSAPP = "918826011682";
 
 const POS_MARK = 1;
 const NEG_MARK = 0.25;
